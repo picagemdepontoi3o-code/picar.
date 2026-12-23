@@ -1,419 +1,207 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>I3O - Gestão de Equipa</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
-        body { 
-            background: radial-gradient(circle at top right, #0f172a, #020617); 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            min-height: 100vh; 
-            color: white; 
-            margin: 0; 
-        }
-        .glass-card { 
-            background: rgba(255, 255, 255, 0.03); 
-            backdrop-filter: blur(12px); 
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-        }
-        .btn-punch-in { 
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
-        }
-        .btn-punch-out { 
-            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); 
-        }
-        .btn-locked { 
-            opacity: 0.15; 
-            filter: grayscale(1); 
-            pointer-events: none; 
-        }
-        .neo-click:active { 
-            transform: scale(0.96); 
-        }
-        .no-scrollbar::-webkit-scrollbar { 
-            display: none; 
-        }
-        input[type="date"]::-webkit-calendar-picker-indicator { 
-            filter: invert(1); 
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I3O - Picagem de Ponto</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--line:#26334b;--txt:#eef3fb;--mut:#9aa9c2;--azul:#4c8dff;--in:#2fc58b;--out:#ff6b7d;--av:#f3b64a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;background:#22304a;font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+button.pri{background:#2467e0;color:#fff}
+button.txt{background:none;color:var(--mut);padding:8px}
+input,select{background:#0d1626;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color-scheme:dark;min-width:0}
+:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+[hidden]{display:none!important}
+.logo{font-weight:800;font-size:28px;color:var(--azul);letter-spacing:-1px}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login form{width:100%;max-width:340px;display:grid;gap:12px}
+#login .logo{font-size:56px;text-align:center}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header .quem{margin-left:auto;color:var(--mut)}
+nav{display:flex;gap:4px;padding:10px 18px 0;max-width:960px;margin:auto;overflow-x:auto}
+nav button,.modo button{background:none;color:var(--mut);white-space:nowrap}
+nav button.on,.modo button.on{background:#22304a;color:var(--txt)}
+main{max-width:960px;margin:auto;padding:18px 18px 110px}
+h2{font-size:20px;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.ponto{max-width:440px;margin:auto}
+#relogio{font-size:58px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+#estado{text-align:center;color:var(--mut);margin-bottom:18px}
+.picar{width:100%;padding:26px;font-size:22px;margin-bottom:12px;color:#06120d}
+.picar.e{background:var(--in)}.picar.s{background:var(--out)}
+.hist{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.modo{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px}
+.modo button{padding:8px 14px}
+.resumo{color:var(--mut);margin:0 0 12px}.resumo b{color:var(--txt)}
+.linha{display:grid;grid-template-columns:minmax(120px,1fr) auto 72px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.linha:first-child{border-top:0}
+.linha.fds .nome{color:var(--mut)}
+.nome{font-weight:600;overflow-wrap:anywhere}.nome small{display:block;font-weight:400;color:var(--av)}
+.turno{display:flex;gap:8px;align-items:center;margin:4px 0}
+.turno label{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:14px}
+.turno input{width:124px;padding:8px 10px;color:var(--txt);font-variant-numeric:tabular-nums}
+.turno input.falta{border-color:var(--av)}
+.turno input.padrao{color:var(--mut);font-style:italic}
+.falta-b{font-size:13px;padding:4px 6px!important}.falta-b.on{color:var(--av)}
+.turno input.mudou{border-color:var(--azul);background:#14264a}
+.tot{text-align:right;font-variant-numeric:tabular-nums}
+.mais{font-size:13px;padding:4px 6px!important}
+#guardar{position:fixed;left:0;right:0;bottom:0;background:#101a2c;border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:10px;justify-content:center;align-items:center}
+#aviso{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#22304a;border-radius:10px;padding:12px 18px;max-width:92vw;z-index:9}
+#aviso.erro{background:#7c2331}
+.membro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+@media(max-width:640px){
+ .linha{grid-template-columns:1fr auto}.linha .turnos{grid-column:1/-1;grid-row:2}
+ .turno label{flex:1 1 0;min-width:0;flex-direction:column;align-items:stretch;gap:2px}.turno input{width:100%}
+ .membro{grid-template-columns:1fr 1fr}.barra>*{flex:1 1 auto}
+}
+</style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body>
+<div id="aviso" role="status" hidden></div>
 
-    <!-- ECRÃ DE LOGIN -->
-    <div id="login-page" class="min-h-screen flex flex-col items-center justify-center p-6">
-        <div class="w-full max-w-sm space-y-8 text-center">
-            <span class="text-6xl font-extrabold text-blue-500 tracking-tighter italic">I3O</span>
-            <div class="glass-card p-8 rounded-[2.5rem] space-y-4 shadow-2xl">
-                <div>
-                    <label class="block text-left text-[10px] font-bold uppercase text-slate-400 mb-1 ml-2">Utilizador</label>
-                    <input type="text" id="user-input" class="w-full bg-slate-900/50 border border-white/10 rounded-2xl p-4 text-white outline-none focus:border-blue-500 transition-all" placeholder="Ex: admin">
-                </div>
-                <div>
-                    <label class="block text-left text-[10px] font-bold uppercase text-slate-400 mb-1 ml-2">Palavra-passe</label>
-                    <input type="password" id="pass-input" class="w-full bg-slate-900/50 border border-white/10 rounded-2xl p-4 text-white outline-none focus:border-blue-500 transition-all" placeholder="••••••••">
-                </div>
-                <button id="login-btn" onclick="login()" class="w-full neo-click bg-blue-600 hover:bg-blue-500 py-5 rounded-2xl font-bold uppercase tracking-widest text-sm shadow-lg shadow-blue-600/20 text-white transition-all flex items-center justify-center space-x-2">
-                    <span id="login-btn-text">Entrar</span>
-                    <span id="login-spinner" class="hidden animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></span>
-                </button>
-            </div>
-        </div>
-    </div>
+<section id="login">
+ <form onsubmit="event.preventDefault();login()">
+  <div class="logo">I3O</div>
+  <input id="user-input" placeholder="Utilizador" aria-label="Utilizador" autocomplete="username" autocapitalize="none">
+  <input id="pass-input" type="password" placeholder="Palavra-passe" aria-label="Palavra-passe" autocomplete="current-password">
+  <button class="pri">Entrar</button>
+ </form>
+</section>
 
-    <!-- PAINEL PRINCIPAL (DASHBOARD) -->
-    <div id="dashboard" class="hidden min-h-screen flex flex-col">
-        <!-- NAV BAR -->
-        <nav class="glass-card sticky top-0 z-50 p-5 flex justify-between items-center border-b border-white/10">
-            <div>
-                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Sessão Ativa</p>
-                <h2 id="display-nome" class="text-lg font-extrabold text-white">--</h2>
-            </div>
-            <button onclick="location.reload()" class="text-red-400 hover:text-red-300 text-[10px] font-black uppercase bg-red-500/10 hover:bg-red-500/20 px-4 py-2.5 rounded-xl border border-red-500/20 transition-all">Sair</button>
-        </nav>
+<section id="app" hidden>
+ <header><span class="logo">I3O</span><span class="quem" id="quem"></span><button class="txt" onclick="sair()">Sair</button></header>
+ <nav id="nav" hidden>
+  <button data-t="ponto" onclick="separador('ponto')">Picar ponto</button>
+  <button data-t="registos" onclick="separador('registos')">Registos e horas</button>
+  <button data-t="equipa" onclick="separador('equipa')">Colaboradores</button>
+ </nav>
 
-        <!-- TAB REGISTO DE PONTO -->
-        <main id="tab-ponto" class="p-6 max-w-md mx-auto w-full space-y-6 flex-1 overflow-y-auto no-scrollbar pb-24">
-            <div class="glass-card rounded-[3rem] p-8 text-center shadow-2xl relative overflow-hidden">
-                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Hora Atual</div>
-                <div id="clock" class="text-5xl font-black tracking-tighter text-white">00:00:00</div>
-                <div id="role-label" class="inline-block bg-blue-500/10 text-blue-400 text-[10px] font-black uppercase mt-3 px-3 py-1 rounded-full border border-blue-500/20">--</div>
-            </div>
+ <main id="t-ponto"><div class="ponto">
+  <div id="relogio">00:00:00</div><div id="estado"></div>
+  <button id="btn-e" class="picar e" onclick="picar('ENTRADA')">Entrada</button>
+  <button id="btn-s" class="picar s" onclick="picar('SAÍDA')">Saída</button>
+  <div class="card"><b>Os meus últimos dias</b><div id="historico"></div></div>
+ </div></main>
 
-            <div class="grid grid-cols-1 gap-4 text-white">
-                <button id="btn-entrada" onclick="registarPonto('ENTRADA')" class="neo-click btn-punch-in h-24 rounded-[2rem] flex items-center justify-between px-8 text-left shadow-lg transition-all">
-                    <span class="text-2xl font-black italic tracking-tighter">ENTRADA</span>
-                    <svg class="w-8 h-8 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
-                </button>
-                <button id="btn-saida" onclick="registarPonto('SAÍDA')" class="neo-click btn-punch-out h-24 rounded-[2rem] flex items-center justify-between px-8 text-left shadow-lg transition-all">
-                    <span class="text-2xl font-black italic tracking-tighter">SAÍDA</span>
-                    <svg class="w-8 h-8 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H3m6 4v1a3 3 0 01-3 3H3a3 3 0 01-3-3V7a3 3 0 013-3h3a3 3 0 013 3v1"></path></svg>
-                </button>
-            </div>
+ <main id="t-registos" hidden>
+  <div class="barra">
+   <div class="modo"><button id="m-dia" onclick="modo('dia')">Por dia</button><button id="m-col" onclick="modo('col')">Por colaborador</button></div>
+   <input type="date" id="f-dia" aria-label="Dia" onchange="mudarFiltro()">
+   <select id="f-col" aria-label="Colaborador" onchange="mudarFiltro()"></select>
+   <input type="month" id="f-mes" aria-label="Mês" onchange="mudarFiltro()">
+  </div>
+  <p class="resumo" id="resumo"></p>
+  <div class="barra"><span>Horário padrão:</span><input type="time" id="h-e" aria-label="Entrada padrão"><input type="time" id="h-s" aria-label="Saída padrão"><button onclick="mudarHorario()">Aplicar a partir de hoje</button></div>
+  <div class="barra"><span>Saídas em falta:</span><input type="time" id="h-saida" value="18:00" aria-label="Hora de saída a preencher"><button onclick="preencherFaltas()">Preencher com esta hora</button></div>
+  <p class="resumo">As horas em <i>itálico</i> são do horário padrão, ninguém as picou.</p>
+  <div class="card" id="linhas"></div>
+  <button onclick="exportar()" id="b-exp">Exportar CSV</button>
+ </main>
 
-            <div class="space-y-4">
-                <h3 class="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-2">Últimos Registos</h3>
-                <div id="meu-historico-corpo" class="space-y-3"></div>
-            </div>
-        </main>
+ <main id="t-equipa" hidden>
+  <h2>Adicionar colaborador</h2>
+  <div class="card barra"><input id="n-nome" placeholder="Nome completo" aria-label="Nome completo"><input id="n-user" placeholder="Utilizador" aria-label="Utilizador" autocapitalize="none"><input id="n-pass" type="password" autocomplete="new-password" placeholder="Palavra-passe" aria-label="Palavra-passe"><button class="pri" onclick="adicionar()">Adicionar</button></div>
+  <h2>Colaboradores</h2><div class="card" id="membros"></div>
+ </main>
 
-        <!-- TAB ADMIN / GESTÃO -->
-        <main id="tab-admin" class="hidden p-6 max-w-5xl mx-auto w-full space-y-10 flex-1 overflow-y-auto no-scrollbar pb-32 text-white">
-            
-            <section class="space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <h2 class="text-xl font-black italic uppercase tracking-wider text-blue-400">Registos do Dia</h2>
-                    <input type="date" id="filtro-data" onchange="renderizarTabelaAdmin()" class="bg-slate-900/80 text-blue-400 font-bold p-3 rounded-xl text-xs outline-none border border-blue-500/30 focus:border-blue-500">
-                </div>
-                <div class="glass-card rounded-[2rem] overflow-hidden">
-                    <table class="w-full text-left text-sm">
-                        <thead class="bg-white/5 text-[9px] uppercase font-black text-slate-400 border-b border-white/5">
-                            <tr>
-                                <th class="p-4">Colaborador</th>
-                                <th class="p-4">Entrada</th>
-                                <th class="p-4">Saída</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabela-admin-corpo" class="divide-y divide-white/5"></tbody>
-                    </table>
-                </div>
-                <button onclick="exportarExcel()" class="w-full py-4 glass-card hover:bg-emerald-500/10 border-emerald-500/20 transition-all rounded-2xl font-bold text-emerald-400 text-sm flex items-center justify-center space-x-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    <span>Exportar Todos os Registos (CSV)</span>
-                </button>
-            </section>
+ <div id="guardar" hidden><span id="n-mud"></span><button class="txt" onclick="carregar()">Anular</button><button class="pri" id="b-guardar" onclick="guardar()">Guardar</button></div>
+</section>
 
-            <section class="space-y-4">
-                <h2 class="text-xl font-black italic uppercase tracking-wider text-blue-400">Novo Colaborador</h2>
-                <div class="glass-card p-6 rounded-[2rem] grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-                    <div>
-                        <label class="text-[9px] font-black uppercase text-slate-400 ml-2 mb-1 block">Nome Completo</label>
-                        <input type="text" id="add-nome" class="w-full bg-slate-900/50 border border-white/10 rounded-xl p-3 text-sm outline-none focus:border-blue-500" placeholder="Ex: André Silva">
-                    </div>
-                    <div>
-                        <label class="text-[9px] font-black uppercase text-slate-400 ml-2 mb-1 block">Utilizador (Login)</label>
-                        <input type="text" id="add-user" class="w-full bg-slate-900/50 border border-white/10 rounded-xl p-3 text-sm outline-none focus:border-blue-500" placeholder="Ex: andre">
-                    </div>
-                    <div>
-                        <label class="text-[9px] font-black uppercase text-slate-400 ml-2 mb-1 block">Palavra-Passe</label>
-                        <input type="text" id="add-pass" class="w-full bg-slate-900/50 border border-white/10 rounded-xl p-3 text-sm outline-none focus:border-blue-500" placeholder="Ex: 1234">
-                    </div>
-                    <button onclick="adicionarMembro()" class="bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-bold uppercase text-xs neo-click transition-all">Adicionar</button>
-                </div>
-            </section>
+<script>
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxqJ1t5_okXslBvfFYZwGVle4M5Pje0-MwYj_oNe7mYSGRcO2h28Nm8NfK-oOYmg7SV/exec';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0');
+const pt=s=>s.split('-').reverse().join('/');
+const min=h=>{const[a,b]=h.split(':');return a*60+ +b};
+const dur=m=>`${Math.floor(m/60)}h${p2(m%60)}`;
+let eu=null,token='',equipa=[],vista='dia',grupos=[],aCarregar=0,temporizador,filtroAtual={};
+function aviso(t,erro){const a=$('aviso');a.textContent=t;a.className=erro?'erro':'';a.hidden=false;clearTimeout(temporizador);temporizador=setTimeout(()=>a.hidden=true,erro?7000:2800)}
+async function pedir(acao,d={}){let r;
+ try{r=await(await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao,token,...d})})).json()}
+ catch(e){throw new Error('Sem ligação à folha Google. Confirma se ficou registado antes de repetir.')}
+ if(r.erro==='SESSAO'){eu=null;$('app').hidden=true;$('login').hidden=false;throw new Error('A sessão terminou. Entra outra vez.')}
+ if(r.erro)throw new Error(r.erro);return r}
+const tentar=fn=>fn().catch(e=>aviso(e.message,true));
 
-            <section class="space-y-4">
-                <h2 class="text-xl font-black italic uppercase tracking-wider text-blue-400">Gestão de Equipa</h2>
-                <div class="glass-card rounded-[2rem] overflow-hidden overflow-x-auto no-scrollbar">
-                    <table class="w-full text-left text-sm min-w-[600px]">
-                        <thead class="bg-white/5 text-[9px] uppercase font-black text-slate-400 border-b border-white/5">
-                            <tr>
-                                <th class="p-4">Nome</th>
-                                <th class="p-4">Utilizador</th>
-                                <th class="p-4">Palavra-Passe</th>
-                                <th class="p-4 text-center">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabela-users-corpo" class="divide-y divide-white/5"></tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
+function login(){return tentar(async()=>{const b=document.querySelector('#login button');b.disabled=true;b.textContent='A entrar…';
+ try{const r=await pedir('entrar',{id:$('user-input').value,pass:$('pass-input').value});token=r.token;eu=r.eu}finally{b.disabled=false;b.textContent='Entrar'}
+ $('pass-input').value='';$('login').hidden=true;$('app').hidden=false;$('quem').textContent=eu.nome;
+ const a=new Date(),h=`${a.getFullYear()}-${p2(a.getMonth()+1)}-${p2(a.getDate())}`;$('f-dia').value=$('f-dia').max=h;$('f-mes').value=h.slice(0,7);
+ const ad=eu.role==='ADMIN';$('nav').hidden=!ad;if(!ad)return separador('ponto');
+ await lerEquipa();separador('registos');pedir('folhas').catch(()=>{});
+})}
+const podeSair=()=>!alterados().length||confirm('Tens horas alteradas por guardar. Queres descartá-las?');
+function sair(){if(podeSair())location.reload()}
+function separador(t){if(!podeSair())return;grupos=[];$('guardar').hidden=true;
+ ['ponto','registos','equipa'].forEach(x=>$('t-'+x).hidden=x!==t);
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ if(t==='ponto')tentar(async()=>mostrarDia(await pedir('meuDia')));if(t==='registos')modo(vista,true);if(t==='equipa')tentar(mostrarEquipa)}
 
-        <!-- BARRA DE NAVEGAÇÃO BOTTOM (ADMIN) -->
-        <div id="admin-nav" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-sm glass-card rounded-full p-2 flex justify-around shadow-2xl border-white/20 z-50">
-            <button id="nav-ponto-btn" onclick="switchTab('ponto')" class="flex-1 py-3 font-bold text-xs uppercase text-blue-400 rounded-full transition-all">Ponto</button>
-            <button id="nav-admin-btn" onclick="switchTab('admin')" class="flex-1 py-3 font-bold text-xs uppercase text-slate-400 rounded-full transition-all">Gestão I3O</button>
-        </div>
-    </div>
+/* ---- Picar ---- */
+function mostrarDia(r){$('btn-e').disabled=!r.podeEntrar;$('btn-s').disabled=!r.podeSair;
+ const h=r.dias[0].t,z=h[h.length-1];$('estado').textContent=z.s?`Saída às ${z.s}`:z.e?`Entrada às ${z.e}`:'Ainda sem registo hoje';
+ const v=(x,o)=>x?`<b>${esc(x)}</b>${o==='Padrão'?' <small>(padrão)</small>':''}`:'–';
+ $('historico').innerHTML=r.dias.flatMap(g=>g.falta?[`<div class="hist"><span>${pt(g.dia)}</span><span>Não trabalhou</span></div>`]:g.t.filter(t=>t.e||t.s).map(t=>`<div class="hist"><span>${pt(g.dia)}</span><span>${v(t.e,t.oe)} → ${v(t.s,t.os)}</span></div>`)).join('')||'<p class="resumo">Sem registos.</p>'}
+function picar(tipo){$('btn-e').disabled=$('btn-s').disabled=true;$('estado').textContent='A registar…';
+ return tentar(async()=>{try{mostrarDia(await pedir('picar',{tipo}));aviso(tipo==='ENTRADA'?'Entrada registada':'Saída registada')}catch(e){pedir('meuDia').then(mostrarDia).catch(()=>$('estado').textContent='Sem ligação');throw e}})}
 
-    <script>
-        // URL do Google Apps Script
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxqJ1t5_okXslBvfFYZwGVle4M5Pje0-MwYj_oNe7mYSGRcO2h28Nm8NfK-oOYmg7SV/exec';
+/* ---- Registos (admin) ---- */
+async function lerEquipa(){const r=await pedir('equipa');equipa=r.equipa;const s=$('f-col').value;
+ $('f-col').innerHTML=equipa.map(u=>`<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join('');
+ const c=equipa.find(u=>u.id===s)||equipa.find(u=>u.role!=='ADMIN');if(c)$('f-col').value=c.id}
+function mudarFiltro(){if(!podeSair()){$('f-dia').value=filtroAtual.d;$('f-col').value=filtroAtual.c;$('f-mes').value=filtroAtual.m;return}carregar()}
+function modo(m,sem){if(!sem&&!podeSair())return;vista=m;$('m-dia').classList.toggle('on',m==='dia');$('m-col').classList.toggle('on',m==='col');
+ $('f-dia').hidden=m!=='dia';$('f-col').hidden=$('f-mes').hidden=m==='dia';carregar()}
+async function carregar(){const vez=++aCarregar;filtroAtual={d:$('f-dia').value,c:$('f-col').value,m:$('f-mes').value};grupos=[];$('guardar').hidden=true;$('resumo').textContent='';$('linhas').innerHTML='<p class="resumo">A carregar…</p>';
+ try{const r=await pedir('registos',vista==='dia'?{dia:filtroAtual.d}:{uid:filtroAtual.c,mes:filtroAtual.m});if(vez!==aCarregar)return;
+  $('h-e').value=r.horario.e;$('h-s').value=r.horario.s;
+  grupos=r.linhas.map(g=>({...g,falta0:g.falta,titulo:vista==='dia'?g.nome:new Date(g.dia+'T12:00').toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'short'}),t:g.t.map(t=>({...t,ve:t.e,vs:t.s}))}));desenhar();
+ }catch(e){if(vez===aCarregar){$('linhas').innerHTML='<p class="resumo">Não foi possível carregar.</p>';aviso(e.message,true)}}}
+const minutos=g=>g.falta?0:g.t.reduce((s,t)=>s+(t.ve&&t.vs&&t.vs>t.ve?min(t.vs)-min(t.ve):0),0);
+const mudou=g=>g.falta!==g.falta0||g.t.some(t=>t.ve!==t.e||t.vs!==t.s);
+const alterados=()=>grupos.filter(mudou);
+function campo(t,i,j,k){const v=t['v'+k],d=v!==t[k];return`<label>${k==='e'?'Entrada':'Saída'}<input type="time" value="${esc(v)}" class="${d?'mudou':t['o'+k]==='Padrão'?'padrao':k==='s'&&t.ve&&!v&&grupos[i].dia<$('f-dia').max?'falta':''}" onchange="muda(${i},${j},'${k}',this)"></label>`}
+function desenhar(){$('linhas').innerHTML=grupos.map((g,i)=>`<div class="linha${g.folga?' fds':''}"><div class="nome">${esc(g.titulo)}${!g.falta&&g.t.some(t=>t.ve&&!t.vs)?(g.dia<$('f-dia').max?'<small>sem saída</small>':'<small style="color:var(--in)">a trabalhar</small>'):''}</div>
+ <div class="turnos">${g.falta?'<span class="resumo">Não trabalhou</span>':g.t.map((t,j)=>`<div class="turno">${campo(t,i,j,'e')}${campo(t,i,j,'s')}</div>`).join('')}
+ ${!g.falta&&g.t[g.t.length-1].vs?`<button class="txt mais" onclick="maisTurno(${i})">+ outro turno</button>`:''}<button class="txt falta-b${g.falta?' on':''}" onclick="falta(${i})">${g.falta?'Afinal trabalhou':'Não trabalhou'}</button></div>
+ <div class="tot">${minutos(g)?dur(minutos(g)):'–'}</div></div>`).join('')||'<p class="resumo">Sem dias para mostrar.</p>';rodape()}
+function rodape(){const total=grupos.reduce((s,g)=>s+minutos(g),0),com=grupos.filter(g=>!g.falta&&g.t.some(t=>t.ve||t.vs)).length,f=grupos.reduce((s,g)=>s+(g.falta?0:g.t.filter(t=>t.ve&&!t.vs).length),0);
+ $('resumo').innerHTML=`<b>${dur(total)}</b> no total · <b>${com}</b> ${vista==='dia'?'com horas':'dias com horas'} · <b>${f}</b> sem saída`;
+ const n=alterados().length;$('guardar').hidden=!n;$('n-mud').textContent=n===1?'1 dia alterado':n+' dias alterados'}
+function muda(i,j,k,el){const t=grupos[i].t[j];if(!el.value&&t['o'+k]==='Padrão'){el.value=t[k];t['v'+k]=t[k];el.className='padrao';aviso('Para tirar o horário padrão deste dia, usa "Não trabalhou".')}else{t['v'+k]=el.value;el.className=el.value!==t[k]?'mudou':t['o'+k]==='Padrão'?'padrao':''}
+ el.closest('.linha').querySelector('.tot').textContent=minutos(grupos[i])?dur(minutos(grupos[i])):'–';rodape()}
+function maisTurno(i){grupos[i].t.push({e:'',s:'',oe:'',os:'',ve:'',vs:''});desenhar()}
+function falta(i){grupos[i].falta=!grupos[i].falta;desenhar()}
+function preencherFaltas(){const h=$('h-saida').value;if(!h)return;let n=0;grupos.forEach(g=>g.falta||g.t.forEach(t=>{if(t.ve&&!t.vs&&h>t.ve){t.vs=h;n++}}));desenhar();aviso(n?`${n} saída(s) preenchida(s). Confirma e carrega em Guardar.`:'Não há saídas em falta para preencher.')}
+function guardar(){const l=alterados();
+ const mau=l.find(g=>!g.falta&&g.t.some(t=>t.ve&&t.vs&&t.vs<=t.ve));if(mau)return aviso(`${mau.titulo}: a saída tem de ser depois da entrada.`,true);
+ const sem=l.find(g=>!g.falta&&g.t.some(t=>!t.ve&&t.vs&&t.vs!==t.s));if(sem)return aviso(`${sem.titulo}: falta a hora de entrada.`,true);
+ const ap=l.filter(g=>g.falta&&!g.falta0?g.versao:g.t.some(t=>(t.e&&!t.ve)||(t.s&&!t.vs))).length;
+ if(ap&&!confirm(`Vais apagar horas registadas em ${ap} dia(s). Continuar?`))return;
+ // As horas que continuam a ser as do horário padrão não são gravadas como picagem
+ const v=(t,k)=>t['o'+k]==='Padrão'&&t['v'+k]===t[k]?'':t['v'+k];
+ $('b-guardar').disabled=true;
+ return tentar(async()=>{try{await pedir('guardar',{alteracoes:l.map(g=>({uid:g.uid,dia:g.dia,versao:g.versao,falta:g.falta,t:g.t.map(t=>({e:v(t,'e'),s:v(t,'s')}))}))});aviso('Horas guardadas');carregar()}finally{$('b-guardar').disabled=false}})}
+function mudarHorario(){if(!podeSair())return;return tentar(async()=>{await pedir('horario',{e:$('h-e').value,s:$('h-s').value});aviso('Horário padrão alterado a partir de hoje');carregar();pedir('folhas').catch(()=>{})})}
+function exportar(){const c=s=>'"'+String(s).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';let o='COLABORADOR;DATA;ENTRADA;SAÍDA;HORAS;ORIGEM ENTRADA;ORIGEM SAÍDA\n';
+ if(alterados().length)return aviso('Guarda primeiro as alterações.',true);
+ grupos.forEach(g=>g.falta?o+=[c(g.nome),pt(g.dia),'','','','Não trabalhou',''].join(';')+'\n':g.t.forEach(t=>{if(t.e||t.s)o+=[c(g.nome),pt(g.dia),t.e,t.s,t.e&&t.s?dur(min(t.s)-min(t.e)):'',t.oe,t.os].join(';')+'\n'}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',o],{type:'text/csv;charset=utf-8'}));a.download=vista==='dia'?`Ponto_${filtroAtual.d}.csv`:`Ponto_${filtroAtual.c}_${filtroAtual.m}.csv`;a.click()}
 
-        let currentUser = null;
-        let dbEquipa = [];
-        let dbPontos = [];
-
-        async function carregarDadosBase() {
-            try {
-                const response = await fetch(`${SCRIPT_URL}?action=getInitialData`);
-                const data = await response.json();
-                dbEquipa = data.equipa || [];
-                dbPontos = data.pontos || [];
-                return true;
-            } catch (err) {
-                console.error(err);
-                alert("Erro ao comunicar com o Google Sheets. Verifique a ligação.");
-                return false;
-            }
-        }
-
-        async function login() {
-            const uInput = document.getElementById('user-input').value.trim().toLowerCase();
-            const pInput = document.getElementById('pass-input').value;
-
-            if (!uInput || !pInput) {
-                alert("Por favor, preencha o utilizador e a palavra-passe.");
-                return;
-            }
-
-            // Mostrar estado de carregamento
-            document.getElementById('login-btn-text').innerText = "A carregar...";
-            document.getElementById('login-spinner').classList.remove('hidden');
-
-            const ok = await carregarDadosBase();
-
-            document.getElementById('login-btn-text').innerText = "Entrar";
-            document.getElementById('login-spinner').classList.add('hidden');
-
-            if (!ok) return;
-
-            const user = dbEquipa.find(item => item.id.toLowerCase() === uInput);
-
-            if (user && user.pass === pInput) {
-                currentUser = user;
-                document.getElementById('login-page').classList.add('hidden');
-                document.getElementById('dashboard').classList.remove('hidden');
-                document.getElementById('display-nome').innerText = currentUser.nome;
-                document.getElementById('role-label').innerText = currentUser.role;
-                document.getElementById('filtro-data').value = new Date().toISOString().split('T')[0];
-                
-                if (currentUser.role === 'ADMIN') {
-                    document.getElementById('admin-nav').classList.remove('hidden');
-                    renderizarGestaoUsuarios();
-                }
-                atualizarUI();
-            } else { 
-                alert("Login falhou. Verifique o utilizador e a palavra-passe."); 
-            }
-        }
-
-        async function registarPonto(tipo) {
-            const agora = new Date();
-            const payload = {
-                action: 'registarPonto',
-                user_id: currentUser.id,
-                nome: currentUser.nome,
-                tipo: tipo,
-                data_iso: agora.toISOString().split('T')[0],
-                data_pt: agora.toLocaleDateString('pt-PT'),
-                hora: agora.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
-            };
-
-            // Atualização Otimista na UI
-            dbPontos.push(payload);
-            atualizarUI();
-
-            try {
-                await fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-            } catch (e) {
-                console.error("Erro ao enviar registo:", e);
-            }
-        }
-
-        function atualizarUI() {
-            // Historial global de todos os registos do utilizador para validar o último estado independentemente do dia, 
-            // ou focado no dia atual. Aqui avaliamos o último registo geral do utilizador para garantir a alternância correta.
-            const historicoGeral = dbPontos.filter(r => r.user_id === currentUser.id);
-            const ultimo = historicoGeral.length > 0 ? historicoGeral[historicoGeral.length - 1] : null;
-
-            // Se nunca deu entrada, ou se o último foi SAÍDA -> Próximo passo obrigatório é ENTRADA (!aEntrar = false para Entrada, true para Saída)
-            // Se o último foi ENTRADA -> Próximo passo obrigatório é SAÍDA.
-            const aEntrar = !ultimo || ultimo.tipo === 'SAÍDA';
-
-            document.getElementById('btn-entrada').classList.toggle('btn-locked', !aEntrar);
-            document.getElementById('btn-saida').classList.toggle('btn-locked', aEntrar);
-
-            const historico = historicoGeral.slice(-5).reverse();
-
-            const histContainer = document.getElementById('meu-historico-corpo');
-            if (historico.length === 0) {
-                histContainer.innerHTML = `<div class="p-6 text-center text-slate-500 font-bold text-xs glass-card rounded-2xl">Sem registos recentes</div>`;
-            } else {
-                histContainer.innerHTML = historico.map(r => `
-                    <div class="glass-card p-4 rounded-2xl flex justify-between items-center border-l-4 ${r.tipo === 'ENTRADA' ? 'border-emerald-500' : 'border-rose-500'}">
-                        <div>
-                            <p class="text-[10px] font-bold text-slate-400">${r.data_pt}</p>
-                            <p class="font-extrabold italic uppercase text-xs ${r.tipo === 'ENTRADA' ? 'text-emerald-400' : 'text-rose-400'}">${r.tipo}</p>
-                        </div>
-                        <p class="text-xl font-black text-white">${r.hora}</p>
-                    </div>`).join('');
-            }
-
-            if (currentUser.role === 'ADMIN') renderizarTabelaAdmin();
-        }
-
-        function renderizarTabelaAdmin() {
-            const filtro = document.getElementById('filtro-data').value;
-            const filtrados = dbPontos.filter(r => r.data_iso === filtro);
-
-            const agrupado = {};
-            filtrados.forEach(r => {
-                if (!agrupado[r.nome]) agrupado[r.nome] = { e: '--:--', s: '--:--' };
-                if (r.tipo === 'ENTRADA') agrupado[r.nome].e = r.hora;
-                if (r.tipo === 'SAÍDA') agrupado[r.nome].s = r.hora;
-            });
-
-            const html = Object.entries(agrupado).map(([n, p]) => `
-                <tr class="text-xs font-bold">
-                    <td class="p-4 text-white">${n}</td>
-                    <td class="p-4 text-emerald-400">${p.e}</td>
-                    <td class="p-4 text-rose-400">${p.s}</td>
-                </tr>`).join('');
-
-            document.getElementById('tabela-admin-corpo').innerHTML = html || '<tr><td colspan="3" class="p-8 text-center text-slate-500 text-xs">Nenhum registo nesta data.</td></tr>';
-        }
-
-        function renderizarGestaoUsuarios() {
-            const corpo = document.getElementById('tabela-users-corpo');
-            corpo.innerHTML = dbEquipa.map(u => `
-                <tr class="text-xs">
-                    <td class="p-3"><input type="text" id="edit-nome-${u.id}" value="${u.nome}" class="bg-slate-900/50 border border-white/10 rounded-lg px-2 py-1.5 w-full text-white font-bold outline-none focus:border-blue-500"></td>
-                    <td class="p-3"><span class="text-slate-400 font-mono">${u.id}</span></td>
-                    <td class="p-3"><input type="text" id="edit-pass-${u.id}" value="${u.pass}" class="bg-slate-900/50 border border-white/10 rounded-lg px-2 py-1.5 w-full text-blue-400 outline-none focus:border-blue-500"></td>
-                    <td class="p-3 text-center space-x-2">
-                        <button onclick="salvarAlteracoes('${u.id}')" class="bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 text-[10px] px-3 py-1.5 rounded-lg font-bold transition-all border border-emerald-500/30">Guardar</button>
-                        ${u.id === 'admin' ? '' : `<button onclick="removerMembro('${u.id}')" class="bg-rose-600/20 hover:bg-rose-600/40 text-rose-400 text-[10px] px-3 py-1.5 rounded-lg font-bold transition-all border border-rose-500/30">Eliminar</button>`}
-                    </td>
-                </tr>`).join('');
-        }
-
-        async function adicionarMembro() {
-            const n = document.getElementById('add-nome').value.trim();
-            const u = document.getElementById('add-user').value.trim().toLowerCase();
-            const p = document.getElementById('add-pass').value.trim();
-            if (!n || !u || !p) return alert("Preencha todos os campos!");
-
-            const payload = { action: 'adicionarMembro', id: u, nome: n, pass: p, role: 'USER' };
-            
-            dbEquipa.push({ id: u, nome: n, pass: p, role: 'USER' });
-            renderizarGestaoUsuarios();
-
-            document.getElementById('add-nome').value = ''; 
-            document.getElementById('add-user').value = ''; 
-            document.getElementById('add-pass').value = '';
-
-            await fetch(SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            alert("Colaborador adicionado com sucesso!");
-        }
-
-        async function salvarAlteracoes(id) {
-            const novoNome = document.getElementById(`edit-nome-${id}`).value;
-            const novaPass = document.getElementById(`edit-pass-${id}`).value;
-            
-            const user = dbEquipa.find(u => u.id === id);
-            if (user) {
-                user.nome = novoNome;
-                user.pass = novaPass;
-            }
-
-            await fetch(SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'salvarMembro', id, nome: novoNome, pass: novaPass })
-            });
-            alert("Dados de " + novoNome + " atualizados!");
-        }
-
-        async function removerMembro(id) {
-            if (confirm("Tem certeza que deseja eliminar este colaborador?")) {
-                dbEquipa = dbEquipa.filter(u => u.id !== id);
-                renderizarGestaoUsuarios();
-
-                await fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'removerMembro', id })
-                });
-            }
-        }
-
-        function exportarExcel() {
-            let csv = "NOME;DATA;TIPO;HORA\n";
-            dbPontos.forEach(r => { csv += `${r.nome};${r.data_pt};${r.tipo};${r.hora}\n`; });
-            const blob = new Blob(["\ufeff", csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
-            link.download = `Relatorio_Ponto_I3O.csv`;
-            link.click();
-        }
-
-        function switchTab(t) {
-            document.getElementById('tab-ponto').classList.toggle('hidden', t !== 'ponto');
-            document.getElementById('tab-admin').classList.toggle('hidden', t !== 'admin');
-            
-            const pBtn = document.getElementById('nav-ponto-btn');
-            const aBtn = document.getElementById('nav-admin-btn');
-
-            if (t === 'ponto') {
-                pBtn.className = "flex-1 py-3 font-bold text-xs uppercase text-blue-400 bg-blue-500/10 rounded-full transition-all border border-blue-500/20";
-                aBtn.className = "flex-1 py-3 font-bold text-xs uppercase text-slate-400 rounded-full transition-all";
-            } else {
-                aBtn.className = "flex-1 py-3 font-bold text-xs uppercase text-blue-400 bg-blue-500/10 rounded-full transition-all border border-blue-500/20";
-                pBtn.className = "flex-1 py-3 font-bold text-xs uppercase text-slate-400 rounded-full transition-all";
-            }
-        }
-
-        setInterval(() => { 
-            const el = document.getElementById('clock');
-            if (el) el.innerText = new Date().toLocaleTimeString('pt-PT'); 
-        }, 1000);
-    </script>
+/* ---- Equipa ---- */
+async function mostrarEquipa(){await lerEquipa();
+ $('membros').innerHTML=equipa.map((u,i)=>`<div class="membro"><input id="en${i}" value="${esc(u.nome)}" aria-label="Nome"><span class="resumo" style="margin:0">${esc(u.id)}</span><input id="ep${i}" type="password" autocomplete="new-password" placeholder="Nova palavra-passe" aria-label="Nova palavra-passe"><button onclick="salvar(${i})">Guardar</button>${u.role==='ADMIN'?'<span></span>':`<button class="txt" onclick="remover(${i})">Eliminar</button>`}</div>`).join('')}
+function adicionar(){return tentar(async()=>{await pedir('adicionar',{nome:$('n-nome').value,id:$('n-user').value,pass:$('n-pass').value});['n-nome','n-user','n-pass'].forEach(x=>$(x).value='');aviso('Colaborador adicionado');await mostrarEquipa()})}
+function salvar(i){return tentar(async()=>{await pedir('editar',{id:equipa[i].id,nome:$('en'+i).value,pass:$('ep'+i).value});aviso('Guardado');await mostrarEquipa()})}
+function remover(i){if(!confirm(`Eliminar ${equipa[i].nome}? Os registos de ponto ficam na folha.`))return;return tentar(async()=>{await pedir('remover',{id:equipa[i].id});aviso('Colaborador eliminado');await mostrarEquipa()})}
+setInterval(()=>$('relogio').textContent=new Date().toLocaleTimeString('pt-PT'),1000);
+</script>
 </body>
 </html>
